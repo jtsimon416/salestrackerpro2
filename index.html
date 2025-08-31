@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Lead Tracker - RecruitPro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Custom Properties for theming and consistency */
+        :root {
+            --primary-color: #3B82F6;
+            --primary-hover-color: #2563EB;
+            --background-color: #F3F4F6;
+            --card-background-color: #FFFFFF;
+            --text-color: #1F2937;
+            --text-muted-color: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --border-radius: 0.5rem;
+            --spacing-unit: 1rem;
+            --urgent-color: #EF4444;
+            --high-color: #F97316;
+            --medium-color: #3B82F6;
+            --low-color: #6B7280;
+            --online-color: #22C55E;
+            --in-meeting-color: #F59E0B;
+            --away-color: #6B7280;
+        }
+
+        /* Basic Reset and Body Styling */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Main Application Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--card-background-color);
+            border-right: 1px solid var(--border-color);
+            padding: calc(var(--spacing-unit) * 1.5);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .sidebar-header .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sidebar-header .logo-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            text-decoration: none;
+            color: var(--text-muted-color);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        
+        .sidebar-nav a .icon {
+            margin-right: 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: calc(var(--spacing-unit) * 2);
+            overflow-y: auto;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .main-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+        
+        .main-header .back-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: background-color 0.2s;
+        }
+
+        .main-header .back-button:hover {
+            background-color: #DBEAFE;
+        }
+
+        /* Card styles */
+        .card {
+            background-color: var(--card-background-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: calc(var(--spacing-unit) * 1.5);
+            margin-bottom: calc(var(--spacing-unit) * 1.5);
+        }
+
+        /* Button styles */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover-color);
+        }
+        
+        .btn-secondary {
+            background-color: var(--card-background-color);
+            color: var(--text-muted-color);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--background-color);
+            border-color: #D1D5DB;
+        }
+
+        /* Form elements */
+        .form-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .form-group .icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted-color);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--card-background-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-input[type="search"] {
+            padding-left: 2.5rem;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Table styles */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .leads-table th, .leads-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .leads-table th {
+            font-weight: 600;
+            color: var(--text-muted-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+        
+        .leads-table tbody tr:hover {
+            background-color: var(--background-color);
+        }
+
+        .company-link {
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .company-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Priority Badge */
+        .priority-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .priority-badge[data-priority="urgent"] { background-color: #FEE2E2; color: #B91C1C; }
+        .priority-badge[data-priority="high"] { background-color: #FFEDD5; color: #9A3412; }
+        .priority-badge[data-priority="medium"] { background-color: #DBEAFE; color: #1E40AF; }
+        .priority-badge[data-priority="low"] { background-color: #F3F4F6; color: #4B5563; }
+
+        /* Page specific styles */
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* All Leads Page */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: var(--spacing-unit);
+            align-items: center;
+        }
+        
+        .results-counter {
+            margin-top: var(--spacing-unit);
+            color: var(--text-muted-color);
+            font-size: 0.875rem;
+        }
+        
+        /* Command Center Page */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .stat-card {
+            padding: var(--spacing-unit);
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .label {
+            color: var(--text-muted-color);
+            font-size: 0.875rem;
+        }
+        
+        .collapsible-section .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: var(--spacing-unit) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .collapsible-section .section-header h3 { font-size: 1.25rem; }
+        .collapsible-section .section-header .toggle-icon { transition: transform 0.3s; }
+        .collapsible-section .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            padding-top: 0;
+        }
+        .collapsible-section.open .section-content {
+            max-height: 1000px; /* Arbitrary large value */
+            padding-top: var(--spacing-unit);
+        }
+        .collapsible-section.open .toggle-icon { transform: rotate(180deg); }
+        
+        .activity-feed-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.75rem 0;
+        }
+        
+        .activity-feed-item .icon {
+            font-size: 1.25rem;
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background-color: var(--background-color);
+        }
+
+        .command-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .command-settings-grid label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Team Overview & Settings Page */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-unit);
+        }
+        
+        .salesperson-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        
+        .salesperson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        
+        .salesperson-card .header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-indicator[data-status="online"] { background-color: var(--online-color); }
+        .status-indicator[data-status="in-meeting"] { background-color: var(--in-meeting-color); }
+        .status-indicator[data-status="away"] { background-color: var(--away-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: var(--background-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+        
+        /* Lead Detail View */
+        .lead-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: calc(var(--spacing-unit) * 2);
+        }
+        
+        .lead-info-item {
+            margin-bottom: 1rem;
+        }
+        
+        .lead-info-item .label {
+            font-weight: 600;
+            color: var(--text-muted-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .notes-box {
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 0.375rem;
+        }
+        
+        .activity-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline-item .icon {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--card-background-color);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        
+        .timeline-item .content .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-item .content .meta .timestamp {
+            font-size: 0.875rem;
+            color: var(--text-muted-color);
+        }
+        
+        .timeline-item .details {
+            background-color: var(--background-color);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--card-background-color);
+            padding: calc(var(--spacing-unit) * 2);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                width: 100%;
+            }
+            .menu-toggle {
+                display: block;
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 1001;
+                background: var(--card-background-color);
+                border: 1px solid var(--border-color);
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                cursor: pointer;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .lead-detail-grid {
+                grid-template-columns: 1fr 1.5fr;
+            }
+            .modal-form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+            .main-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .menu-toggle { display: none; }
+
+        /* Error Message Styling */
+        .error-message {
+            background-color: #fee;
+            border: 1px solid #f88;
+            color: #c00;
+            padding: 0.75rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo">RP</span>
+                <span class="logo-text">RecruitPro</span>
+            </div>
+            <div class="sidebar-nav">
+                <ul>
+                    <li><a href="#" data-page="all-leads" class="nav-link active"><span class="icon">🗂️</span> All Leads</a></li>
+                    <li><a href="#" data-page="command-center" class="nav-link"><span class="icon">📊</span> Command Center</a></li>
+                    <li><a href="#" data-page="team-overview" class="nav-link"><span class="icon">👥</span> Team Overview</a></li>
+                    <li><a href="#" data-page="analytics" class="nav-link"><span class="icon">📈</span> Analytics</a></li>
+                    <li><a href="#" data-page="settings" class="nav-link"><span class="icon">⚙️</span> Settings</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <header class="main-header" id="main-header">
+                <!-- Header content is dynamically generated by JS -->
+                <div class="user-nav" id="user-nav" style="display: none; margin-left: auto; display: flex; align-items: center; gap: 1rem;">
+                    <span id="current-user-name" style="color: var(--text-color);"></span>
+                    <button id="logout-btn" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Logout</button>
+                </div>
+            </header>
+
+            <div id="page-content">
+                <!-- All Leads Page -->
+                <div id="all-leads-page" class="page active">
+                    <div class="card">
+                        <div class="filter-bar">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <span class="icon">🔍</span>
+                                <input type="search" id="search-input" class="form-input" placeholder="Search by company, contact, stage...">
+                            </div>
+                            <select id="priority-filter" class="form-select">
+                                <option value="all">All Priorities</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                            <button id="clear-filters-btn" class="btn btn-secondary" style="display: none;">Clear Filters</button>
+                        </div>
+                        <div id="results-counter" class="results-counter"></div>
+                    </div>
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Contact</th>
+                                        <th>Stage</th>
+                                        <th>Salesperson</th>
+                                        <th>Priority</th>
+                                        <th>Last Contact</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-table-body">
+                                    <!-- Lead rows are dynamically generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Command Center Page -->
+                <div id="command-center-page" class="page">
+                    <div class="stats-grid" id="command-center-stats">
+                        <!-- Stats cards are dynamically generated by JS -->
+                    </div>
+                    <div class="card">
+                        <div class="collapsible-section open">
+                            <div class="section-header">
+                                <h3>Live Activity Feed</h3>
+                                <span class="toggle-icon">▼</span>
+                            </div>
+                            <div class="section-content" id="activity-feed">
+                                <!-- Activity feed items are dynamically generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                     <div class="card">
+                        <div class="collapsible-section open">
+                            <div class="section-header">
+                                <h3>Team Performance Today</h3>
+                                <span class="toggle-icon">▼</span>
+                            </div>
+                            <div class="section-content" id="team-performance-today">
+                                <!-- Team performance cards are dynamically generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Command Settings</h3>
+                        <div class="command-settings-grid">
+                            <div>
+                                <label for="daily-target">Default Daily Lead Target</label>
+                                <input type="number" id="daily-target" class="form-input" value="15">
+                            </div>
+                            <div>
+                                <label for="min-calls">Minimum Calls Per Day</label>
+                                <input type="number" id="min-calls" class="form-input" value="10">
+                            </div>
+                             <div>
+                                <label for="auto-assign">Auto-assign New Leads</label>
+                                <select id="auto-assign" class="form-select">
+                                    <option>Round Robin</option>
+                                    <option>By Performance</option>
+                                    <option>Manual</option>
+                                </select>
+                            </div>
+                            <div style="align-self: end;">
+                                <button class="btn btn-primary" style="width: 100%;">Update Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Overview Page -->
+                <div id="team-overview-page" class="page">
+                    <div class="team-grid" id="team-overview-grid">
+                        <!-- Salesperson cards are dynamically generated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Individual Salesperson Detail Page -->
+                <div id="salesperson-detail-page" class="page">
+                    <div class="stats-grid" id="salesperson-stats">
+                        <!-- Personal stats are dynamically generated by JS -->
+                    </div>
+                    <div class="card">
+                         <div class="filter-bar">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <span class="icon">🔍</span>
+                                <input type="search" id="salesperson-search-input" class="form-input" placeholder="Search your leads...">
+                            </div>
+                            <select id="salesperson-priority-filter" class="form-select">
+                                <option value="all">All Priorities</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div id="salesperson-results-counter" class="results-counter"></div>
+                    </div>
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="leads-table">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Contact</th>
+                                        <th>Stage</th>
+                                        <th>Priority</th>
+                                        <th>Last Contact</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesperson-leads-table-body">
+                                    <!-- Salesperson's leads are dynamically generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lead Detail Page -->
+                <div id="lead-detail-page" class="page">
+                    <div class="card">
+                        <div class="lead-detail-grid">
+                            <div class="lead-info" id="lead-detail-info">
+                                <!-- Lead info is dynamically generated by JS -->
+                            </div>
+                            <div class="activity-timeline" id="lead-detail-timeline">
+                                <!-- Timeline items are dynamically generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Page (Placeholder) -->
+                <div id="analytics-page" class="page">
+                    <div class="card" style="text-align: center; padding: 4rem;">
+                        <h2>Analytics Dashboard</h2>
+                        <p style="color: var(--text-muted-color);">This feature is coming soon. Stay tuned for powerful insights!</p>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3>Manage Sales Team</h3>
+                            <button class="btn btn-primary">+ Add Salesperson</button>
+                        </div>
+                        <div class="team-grid" id="settings-team-grid">
+                             <!-- Team management cards are dynamically generated by JS -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>System Settings</h3>
+                        <div style="max-width: 300px;">
+                            <label for="inactivity-alert">Lead Inactivity Alert (days)</label>
+                            <input type="number" id="inactivity-alert" class="form-input" value="14">
+                            <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Salesperson Modal -->
+    <div id="add-salesperson-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Salesperson</h2>
+                <button id="close-salesperson-modal-btn" style="background:none; border:none; font-size: 1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <form id="add-salesperson-form">
+                <div class="modal-form-grid">
+                    <div class="form-group">
+                        <label for="salesperson-name">Full Name</label>
+                        <input type="text" id="salesperson-name" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salesperson-email">Email</label>
+                        <input type="email" id="salesperson-email" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salesperson-target">Daily Lead Target</label>
+                        <input type="number" id="salesperson-target" class="form-input" value="15" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salesperson-status">Initial Status</label>
+                        <select id="salesperson-status" class="form-select">
+                            <option value="online">Online</option>
+                            <option value="away">Away</option>
+                            <option value="in-meeting">In Meeting</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-salesperson-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Salesperson</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Lead Modal -->
+    <div id="add-lead-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Lead</h2>
+                <button id="close-modal-btn" style="background:none; border:none; font-size: 1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <form id="add-lead-form">
+                <div class="modal-form-grid">
+                    <div class="form-group">
+                        <label for="lead-company">Company Name</label>
+                        <input type="text" id="lead-company" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lead-contact">Contact Name</label>
+                        <input type="text" id="lead-contact" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lead-phone">Phone</label>
+                        <input type="tel" id="lead-phone" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="lead-email">Email</label>
+                        <input type="email" id="lead-email" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="lead-stage">Stage</label>
+                        <select id="lead-stage" class="form-select">
+                            <option>Initial Contact</option>
+                            <option>Qualified</option>
+                            <option>Proposal Sent</option>
+                            <option>Negotiation</option>
+                            <option>Closed - Won</option>
+                            <option>Closed - Lost</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lead-priority">Priority</label>
+                        <select id="lead-priority" class="form-select">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="lead-notes">Comment Section / Notes</label>
+                    <textarea id="lead-notes" class="form-textarea" placeholder="Paste additional information here..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-add-lead-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login to SalesTracker Pro</h2>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <button type="button" id="show-register-btn" class="btn btn-secondary">New User? Register</button>
+                </div>
+            </form>
+            <div id="login-error" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="register-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register for SalesTracker Pro</h2>
+            </div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" class="form-input" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Role</label>
+                    <select id="register-role" class="form-select" required>
+                        <option value="">Select Role</option>
+                        <option value="sales_rep">Sales Representative</option>
+                        <option value="director">Director</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                    <button type="button" id="show-login-btn" class="btn btn-secondary">Have Account? Login</button>
+                </div>
+            </form>
+            <div id="register-error" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<script>
+    // Supabase configuration
+    const supabaseUrl = 'https://argohdrvmpjgiuxrouno.supabase.co'
+    // IMPORTANT: Replace the key below with your PUBLIC ANON KEY from Supabase settings
+    const supabaseKey = 'PASTE_YOUR_PUBLIC_ANON_KEY_HERE'
+    
+    // Check if Supabase library is loaded
+    if (typeof window.supabase === 'undefined') {
+        console.error('❌ Supabase library not loaded! Check the CDN script.')
+        throw new Error('Supabase library not available')
+    }
+    
+    console.log('✅ Supabase library loaded:', window.supabase)
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+    // Test connection with better error handling
+    async function testConnection() {
+        try {
+            console.log('🔍 Testing Supabase connection...')
+            console.log('URL:', supabaseUrl)
+            
+            // Now test the actual Supabase connection
+            // We will try fetching from a table that we know has RLS policies.
+            // This is a good way to check both connectivity and initial permissions.
+            const { data, error } = await supabase.from('users').select('*').limit(1)
+            
+            if (error && error.message !== 'JWT expired' && !error.message.includes('new row violates row-level security policy')) {
+                 // Ignore auth errors here, as the user isn't logged in yet.
+                 // We just want to see if the server responds.
+                if(error.message.includes("permission denied")){
+                     console.log('✅ Supabase server is reachable. RLS is active as expected.');
+                } else {
+                    console.error('❌ Supabase connection test failed:', error);
+                }
+            } else {
+                console.log('✅ Supabase connected successfully!')
+            }
+        } catch (err) {
+            console.error('❌ Network/connection error during test:', err)
+        }
+    }
+   // Current user state
+let currentUser = null;
+
+// Authentication Functions
+async function showLoginModal() {
+    document.getElementById('login-modal').classList.add('visible');
+    document.getElementById('register-modal').classList.remove('visible');
+}
+
+async function showRegisterModal() {
+    document.getElementById('register-modal').classList.add('visible');
+    document.getElementById('login-modal').classList.remove('visible');
+}
+
+function hideAuthModals() {
+    document.getElementById('login-modal').classList.remove('visible');
+    document.getElementById('register-modal').classList.remove('visible');
+}
+
+async function handleLogin(email, password) {
+    try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
+        // After successful login, the auth state change listener will handle the profile fetch
+        // This avoids race conditions.
+
+    } catch (error) {
+        console.error('Login error:', error);
+        document.getElementById('login-error').textContent = error.message;
+        document.getElementById('login-error').style.display = 'block';
+    }
+}
+
+async function handleRegister(name, email, password, role) {
+    try {
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email: email,
+            password: password
+        });
+
+        if (authError) throw authError;
+
+        // IMPORTANT: The user is created but their profile isn't.
+        // We need to insert their profile into the 'users' table.
+        // This will work because we set up an RLS policy that allows authenticated users to insert their own profile.
+        const { error: profileError } = await supabase
+            .from('users')
+            .insert([{ email: email, name: name, role: role, user_id: authData.user.id }])
+
+        if (profileError) throw profileError;
+
+        // Registration successful, now the user can log in.
+        alert('Registration successful! Please log in.');
+        showLoginModal();
+
+
+    } catch (error) {
+        console.error('Registration error:', error);
+        document.getElementById('register-error').textContent = error.message;
+        document.getElementById('register-error').style.display = 'block';
+    }
+}
+
+async function handleLogout() {
+    try {
+        await supabase.auth.signOut();
+        currentUser = null;
+        // The onAuthStateChange listener will handle UI updates
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+}
+
+function updateUIForUser() {
+    const userNav = document.getElementById('user-nav');
+    const userName = document.getElementById('current-user-name');
+
+    if (currentUser) {
+        userNav.style.display = 'flex';
+        userName.textContent = `Welcome, ${currentUser.name} (${currentUser.role === 'director' ? 'Director' : 'Sales Rep'})`;
+        hideAuthModals();
+        // Here you would initialize the main app data
+    } else {
+        userNav.style.display = 'none';
+        showLoginModal();
+        // Clear out any sensitive app data here
+    }
+}
+
+// Centralized session management
+supabase.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+        const user = session.user;
+        const { data: userProfile, error: profileError } = await supabase
+            .from('users')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+
+        if (profileError) {
+            console.error('Error fetching user profile after sign in:', profileError);
+            currentUser = null;
+        } else {
+            currentUser = userProfile;
+        }
+    } else if (event === 'SIGNED_OUT') {
+        currentUser = null;
+    }
+    updateUIForUser();
+});
+
+
+// Initial check for user session
+async function checkInitialSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+        const user = session.user;
+        const { data: userProfile, error: profileError } = await supabase
+            .from('users')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+
+        if (profileError) {
+            console.error('Error fetching user profile on initial load:', profileError);
+            currentUser = null;
+        } else {
+            currentUser = userProfile;
+        }
+    } else {
+        currentUser = null;
+    }
+    updateUIForUser();
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Test the Supabase connection
+    testConnection();
+
+    // --- DATA ---
+    const teamData = [
+        { id: 1, name: 'Sarah Johnson', status: 'online', leadsToday: 8, callsMade: 12, target: 15, conversion: 68 },
+        { id: 2, name: 'Mike Chen', status: 'in-meeting', leadsToday: 6, callsMade: 9, target: 15, conversion: 72 },
+        { id: 3, name: 'Emma Davis', status: 'online', leadsToday: 11, callsMade: 18, target: 15, conversion: 85 },
+        { id: 4, name: 'James Wilson', status: 'away', leadsToday: 4, callsMade: 6, target: 15, conversion: 45 }
+    ];
+
+        let leadsData = [
+            { id: 1, company: 'Tech Solutions Inc.', contact: 'John Smith', stage: 'Initial Contact', salespersonId: 1, priority: 'high', lastContact: '2 hours ago', phone: '555-0101', email: 'john@techsolutions.com', notes: 'Interested in senior developer roles. Follow up next week.' },
+            { id: 2, company: 'Innovate LLC', contact: 'Jane Doe', stage: 'Proposal Sent', salespersonId: 2, priority: 'urgent', lastContact: '1 day ago', phone: '555-0102', email: 'jane@innovate.com', notes: 'Needs a quote for 5 contract positions by EOD.' },
+            { id: 3, company: 'Data Systems', contact: 'Peter Jones', stage: 'Negotiation', salespersonId: 1, priority: 'medium', lastContact: '3 days ago', phone: '555-0103', email: 'peter@datasystems.com', notes: 'Reviewing the terms. Positive feedback so far.' },
+            { id: 4, company: 'Cloud Services Co.', contact: 'Mary Williams', stage: 'Qualified', salespersonId: 3, priority: 'low', lastContact: '5 days ago', phone: '555-0104', email: 'mary@cloudco.com', notes: 'Early stage, gathering information.' },
+            { id: 5, company: 'Future Forward', contact: 'David Brown', stage: 'Closed - Won', salespersonId: 3, priority: 'medium', lastContact: '1 week ago', phone: '555-0105', email: 'david@ff.com', notes: 'Signed the contract for 3-month retainer.' },
+            { id: 6, company: 'Quantum Computing', contact: 'Emily White', stage: 'Initial Contact', salespersonId: 4, priority: 'high', lastContact: '4 hours ago', phone: '555-0106', email: 'emily@quantum.com', notes: 'Looking for niche AI specialists.' },
+            { id: 7, company: 'Web Weavers', contact: 'Chris Green', stage: 'Proposal Sent', salespersonId: 2, priority: 'medium', lastContact: '2 days ago', phone: '555-0107', email: 'chris@webweavers.com', notes: 'Waiting for their team to review the proposal.' },
+            { id: 8, company: 'CodeGenius', contact: 'Patricia Hall', stage: 'Initial Contact', salespersonId: 3, priority: 'urgent', lastContact: 'today', phone: '555-0108', email: 'patricia@codegenius.com', notes: 'Urgent need for a project manager. Call back ASAP.' }
+        ];
+        
+        let activityData = [
+            { id: 1, leadId: 1, type: 'call', user: 'Sarah Johnson', description: 'Initial discovery call.', notes: 'Discussed their needs for Python developers. Seem very interested.', timestamp: '2 hours ago' },
+            { id: 2, leadId: 1, type: 'email', user: 'Sarah Johnson', description: 'Sent follow-up email with company portfolio.', notes: '', timestamp: '1 hour ago' },
+            { id: 3, leadId: 2, type: 'meeting', user: 'Mike Chen', description: 'Met with hiring manager.', notes: 'Confirmed budget and timeline. They are ready to move fast.', timestamp: 'yesterday' },
+            { id: 4, leadId: 2, type: 'proposal', user: 'Mike Chen', description: 'Sent proposal for 5 contract roles.', notes: '', timestamp: '1 day ago' },
+            { id: 5, leadId: 8, type: 'call', user: 'Emma Davis', description: 'Returned their call.', notes: 'Scheduled a meeting for tomorrow morning to discuss the PM role.', timestamp: '30 minutes ago' },
+        ];
+
+
+        // --- STATE MANAGEMENT ---
+        const appState = {
+            currentPage: 'all-leads',
+            currentLeadId: null,
+            currentSalespersonId: null,
+            filters: {
+                searchTerm: '',
+                priority: 'all'
+            },
+            salespersonFilters: {
+                searchTerm: '',
+                priority: 'all'
+            },
+            history: [],
+        };
+
+
+        // --- DOM ELEMENTS ---
+        const pageContent = document.getElementById('page-content');
+        const mainHeader = document.getElementById('main-header');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const searchInput = document.getElementById('search-input');
+        const priorityFilter = document.getElementById('priority-filter');
+        const clearFiltersBtn = document.getElementById('clear-filters-btn');
+        const salespersonSearchInput = document.getElementById('salesperson-search-input');
+        const salespersonPriorityFilter = document.getElementById('salesperson-priority-filter');
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const addLeadModal = document.getElementById('add-lead-modal');
+        const addLeadForm = document.getElementById('add-lead-form');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const cancelAddLeadBtn = document.getElementById('cancel-add-lead-btn');
+
+        // --- UTILITY FUNCTIONS ---
+        const getSalespersonById = (id) => teamData.find(m => m.id === id);
+        const getLeadById = (id) => leadsData.find(l => l.id === id);
+        const getInitials = (name) => name.split(' ').map(n => n[0]).join('');
+        const getActivityIcon = (type) => {
+            switch (type) {
+                case 'call': return '📞';
+                case 'email': return '✉️';
+                case 'meeting': return '💬';
+                case 'proposal': return '📈';
+                case 'new_lead': return '👤';
+                default: return '👤';
+            }
+        };
+
+        // --- DYNAMIC ACTIVITY FUNCTION ---
+        function addActivity(activity) {
+            const newActivity = {
+                id: activityData.length + 1,
+                ...activity,
+                timestamp: 'Just now'
+            };
+            activityData.unshift(newActivity); // Add to the beginning of the array
+            
+            // Refresh the activity feed display immediately
+            refreshActivityFeed();
+        }
+
+        // Activity Feed Refresh Function
+        function refreshActivityFeed() {
+            if (appState.currentPage === 'command-center') {
+                const activityFeedContainer = document.getElementById('activity-feed');
+                if (activityFeedContainer) {
+                    activityFeedContainer.innerHTML = activityData.map(activity => `
+                        <div class="activity-feed-item">
+                            <div class="icon">${getActivityIcon(activity.type)}</div>
+                            <div>
+                                <p><strong>${activity.user}</strong> ${activity.description}</p>
+                                <p class="timestamp" style="font-size: 0.875rem; color: var(--text-muted-color);">${activity.timestamp}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // --- MODAL FUNCTIONS ---
+        function openAddLeadModal() {
+            addLeadModal.classList.add('visible');
+        }
+
+        function closeAddLeadModal() {
+            addLeadModal.classList.remove('visible');
+            addLeadForm.reset();
+        }
+
+        // Add Salesperson Modal Functions
+        function openAddSalespersonModal() {
+            document.getElementById('add-salesperson-modal').classList.add('visible');
+        }
+
+        function closeAddSalespersonModal() {
+            document.getElementById('add-salesperson-modal').classList.remove('visible');
+            document.getElementById('add-salesperson-form').reset();
+        }
+
+        // --- RENDER FUNCTIONS ---
+        
+        function renderHeader() {
+            let title = '';
+            let showBackButton = appState.history.length > 0;
+            let showAddButton = false;
+
+            switch (appState.currentPage) {
+                case 'all-leads':
+                    title = 'Sales Lead Database';
+                    break;
+                case 'command-center':
+                    title = 'Director Command Center';
+                    break;
+                case 'team-overview':
+                    title = 'Team Overview';
+                    break;
+                case 'analytics':
+                    title = 'Analytics';
+                    break;
+                case 'settings':
+                    title = 'Settings';
+                    break;
+                case 'salesperson-detail':
+                    const salesperson = getSalespersonById(appState.currentSalespersonId);
+                    title = salesperson ? `${salesperson.name}'s Portal` : 'Salesperson Portal';
+                    showAddButton = true; // Show button here
+                    break;
+                case 'lead-detail':
+                    const lead = getLeadById(appState.currentLeadId);
+                    title = lead ? lead.company : 'Lead Details';
+                    break;
+            }
+
+            mainHeader.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    ${showBackButton ? `<button class="back-button" id="back-btn">← Back</button>` : ''}
+                    <h1>${title}</h1>
+                </div>
+                ${showAddButton ? `<button id="add-lead-btn" class="btn btn-primary">+ Add New Lead</button>` : ''}
+            `;
+            
+            if (showBackButton) {
+                document.getElementById('back-btn').addEventListener('click', goBack);
+            }
+            if (showAddButton) {
+                document.getElementById('add-lead-btn').addEventListener('click', openAddLeadModal);
+            }
+        }
+
+        function renderAllLeadsPage() {
+            const tableBody = document.getElementById('leads-table-body');
+            const resultsCounter = document.getElementById('results-counter');
+            
+            const searchTerm = appState.filters.searchTerm.toLowerCase();
+            const priority = appState.filters.priority;
+
+            const filteredLeads = leadsData.filter(lead => {
+                const salesperson = getSalespersonById(lead.salespersonId);
+                const matchesSearch = searchTerm === '' ||
+                    lead.company.toLowerCase().includes(searchTerm) ||
+                    lead.contact.toLowerCase().includes(searchTerm) ||
+                    lead.stage.toLowerCase().includes(searchTerm) ||
+                    (salesperson && salesperson.name.toLowerCase().includes(searchTerm));
+                
+                const matchesPriority = priority === 'all' || lead.priority === priority;
+
+                return matchesSearch && matchesPriority;
+            });
+
+            tableBody.innerHTML = filteredLeads.map(lead => {
+                const salesperson = getSalespersonById(lead.salespersonId);
+                return `
+                    <tr>
+                        <td><a href="#" class="company-link" data-lead-id="${lead.id}">${lead.company}</a></td>
+                        <td>${lead.contact}</td>
+                        <td>${lead.stage}</td>
+                        <td>${salesperson ? salesperson.name : 'Unassigned'}</td>
+                        <td><span class="priority-badge" data-priority="${lead.priority}">${lead.priority}</span></td>
+                        <td>${lead.lastContact}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">✏️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            resultsCounter.textContent = `${filteredLeads.length} of ${leadsData.length} leads shown`;
+            clearFiltersBtn.style.display = (searchTerm || priority !== 'all') ? 'inline-block' : 'none';
+        }
+        
+        function renderCommandCenterPage() {
+            const statsContainer = document.getElementById('command-center-stats');
+            const activityFeedContainer = document.getElementById('activity-feed');
+            const teamPerformanceContainer = document.getElementById('team-performance-today');
+            
+            const totalLeadsToday = teamData.reduce((sum, member) => sum + member.leadsToday, 0);
+            const totalCallsMade = teamData.reduce((sum, member) => sum + member.callsMade, 0);
+            const avgConversion = teamData.reduce((sum, member) => sum + member.conversion, 0) / teamData.length;
+            
+            statsContainer.innerHTML = `
+                <div class="card stat-card"><div class="value">${totalLeadsToday}</div><div class="label">Total Leads Today</div></div>
+                <div class="card stat-card"><div class="value">${totalCallsMade}</div><div class="label">Calls Made</div></div>
+                <div class="card stat-card"><div class="value">${avgConversion.toFixed(0)}%</div><div class="label">Team Avg Conv.</div></div>
+                <div class="card stat-card"><div class="value">${leadsData.filter(l => l.priority === 'urgent').length}</div><div class="label">Active Alerts</div></div>
+            `;
+            
+            activityFeedContainer.innerHTML = activityData.map(activity => `
+                <div class="activity-feed-item">
+                    <div class="icon">${getActivityIcon(activity.type)}</div>
+                    <div>
+                        <p><strong>${activity.user}</strong> ${activity.description}</p>
+                        <p class="timestamp" style="font-size: 0.875rem; color: var(--text-muted-color);">${activity.timestamp}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            teamPerformanceContainer.innerHTML = teamData.map(member => {
+                const progress = (member.leadsToday / member.target) * 100;
+                return `
+                    <div class="salesperson-card card" data-salesperson-id="${member.id}">
+                        <div class="header">
+                            <div class="avatar">${getInitials(member.name)}</div>
+                            <div>
+                                <h4 style="font-size: 1rem;">${member.name}</h4>
+                                <p style="font-size: 0.875rem; color: var(--text-muted-color);">
+                                    <span class="status-indicator" data-status="${member.status}"></span>
+                                    ${member.status.charAt(0).toUpperCase() + member.status.slice(1)}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: ${progress}%;"></div>
+                        </div>
+                        <div class="card-stats">
+                            <span>Leads: <strong>${member.leadsToday}/${member.target}</strong></span>
+                            <span>Calls: <strong>${member.callsMade}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderTeamOverviewPage() {
+            const grid = document.getElementById('team-overview-grid');
+            grid.innerHTML = teamData.map(member => {
+                const progress = (member.leadsToday / member.target) * 100;
+                return `
+                    <div class="salesperson-card card" data-salesperson-id="${member.id}">
+                        <div class="header">
+                            <div class="avatar">${getInitials(member.name)}</div>
+                            <div>
+                                <h4>${member.name}</h4>
+                                <p style="font-size: 0.875rem; color: var(--text-muted-color);">
+                                    <span class="status-indicator" data-status="${member.status}"></span>
+                                    ${member.status.charAt(0).toUpperCase() + member.status.slice(1)}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: ${progress}%;"></div>
+                        </div>
+                        <div class="card-stats">
+                            <span>Leads Today: <strong>${member.leadsToday}</strong></span>
+                            <span>Calls: <strong>${member.callsMade}</strong></span>
+                        </div>
+                        <div class="card-stats">
+                            <span>Target: <strong>${member.target} Leads</strong></span>
+                            <span>Conv. Rate: <strong>${member.conversion}%</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSalespersonDetailPage() {
+            const salesperson = getSalespersonById(appState.currentSalespersonId);
+            if (!salesperson) return;
+
+            const statsContainer = document.getElementById('salesperson-stats');
+            const tableBody = document.getElementById('salesperson-leads-table-body');
+            const resultsCounter = document.getElementById('salesperson-results-counter');
+            
+            const allAssignedLeads = leadsData.filter(l => l.salespersonId === salesperson.id);
+
+            const searchTerm = appState.salespersonFilters.searchTerm.toLowerCase();
+            const priority = appState.salespersonFilters.priority;
+
+            const filteredLeads = allAssignedLeads.filter(lead => {
+                 const matchesSearch = searchTerm === '' ||
+                    lead.company.toLowerCase().includes(searchTerm) ||
+                    lead.contact.toLowerCase().includes(searchTerm) ||
+                    lead.stage.toLowerCase().includes(searchTerm);
+                
+                const matchesPriority = priority === 'all' || lead.priority === priority;
+
+                return matchesSearch && matchesPriority;
+            });
+            
+            statsContainer.innerHTML = `
+                <div class="card stat-card"><div class="value">${allAssignedLeads.length}</div><div class="label">Total Leads</div></div>
+                <div class="card stat-card"><div class="value">${salesperson.callsMade}</div><div class="label">Calls Today</div></div>
+                <div class="card stat-card"><div class="value">${salesperson.conversion}%</div><div class="label">Conversion %</div></div>
+                <div class="card stat-card"><div class="value">${allAssignedLeads.filter(l => l.priority === 'urgent').length}</div><div class="label">Urgent Leads</div></div>
+            `;
+            
+            tableBody.innerHTML = filteredLeads.map(lead => `
+                <tr>
+                    <td><a href="#" class="company-link" data-lead-id="${lead.id}">${lead.company}</a></td>
+                    <td>${lead.contact}</td>
+                    <td>${lead.stage}</td>
+                    <td><span class="priority-badge" data-priority="${lead.priority}">${lead.priority}</span></td>
+                    <td>${lead.lastContact}</td>
+                </tr>
+            `).join('');
+
+            resultsCounter.textContent = `${filteredLeads.length} of ${allAssignedLeads.length} leads shown`;
+        }
+        
+        function renderLeadDetailPage() {
+            const lead = getLeadById(appState.currentLeadId);
+            if (!lead) return;
+            
+            const salesperson = getSalespersonById(lead.salespersonId);
+            const leadActivities = activityData.filter(a => a.leadId === lead.id);
+
+            const infoContainer = document.getElementById('lead-detail-info');
+            const timelineContainer = document.getElementById('lead-detail-timeline');
+            
+            infoContainer.innerHTML = `
+                <h3>Lead Information</h3>
+                <div class="lead-info-item">
+                    <div class="label">Company</div>
+                    <div>${lead.company}</div>
+                </div>
+                <div class="lead-info-item">
+                    <div class="label">Contact</div>
+                    <div>${lead.contact}</div>
+                </div>
+                <div class="lead-info-item">
+                    <div class="label">Phone & Email</div>
+                    <div>${lead.phone} | ${lead.email}</div>
+                </div>
+                <div class="lead-info-item">
+                    <div class="label">Stage & Priority</div>
+                    <div>${lead.stage} <span class="priority-badge" data-priority="${lead.priority}">${lead.priority}</span></div>
+                </div>
+                <div class="lead-info-item">
+                    <div class="label">Assigned To</div>
+                    <div>${salesperson ? salesperson.name : 'Unassigned'}</div>
+                </div>
+                <div class="lead-info-item">
+                    <div class="label">Notes</div>
+                    <div class="notes-box">${lead.notes}</div>
+                </div>
+            `;
+            
+            timelineContainer.innerHTML = `
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3>Log New Activity</h3>
+                    <form id="log-activity-form">
+                        <div class="form-group">
+                            <label for="activity-type">Activity Type</label>
+                            <select id="activity-type" class="form-select" required>
+                                <option value="">Select activity type...</option>
+                                <option value="call">Call</option>
+                                <option value="email">Email</option>
+                                <option value="meeting">Meeting</option>
+                                <option value="proposal">Proposal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="activity-notes">Notes</label>
+                            <textarea id="activity-notes" class="form-textarea" placeholder="Describe the interaction..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Log Activity</button>
+                    </form>
+                </div>
+                <h3>Activity Timeline</h3>
+                ${leadActivities.map(activity => `
+                    <div class="timeline-item">
+                        <div class="icon">${getActivityIcon(activity.type)}</div>
+                        <div class="content">
+                            <div class="meta">
+                                <strong>${activity.description}</strong>
+                                <span class="timestamp">${activity.timestamp}</span>
+                            </div>
+                            <p style="color: var(--text-muted-color);">by ${activity.user}</p>
+                            ${activity.notes ? `<div class="details">${activity.notes}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('') || '<p>No activity yet.</p>'}
+            `;
+        }
+        
+        function renderSettingsPage() {
+            const grid = document.getElementById('settings-team-grid');
+            grid.innerHTML = teamData.map(member => `
+                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="avatar">${getInitials(member.name)}</div>
+                        <div>
+                            <h4>${member.name}</h4>
+                            <p style="font-size: 0.875rem; color: var(--text-muted-color);">${member.leadsToday} leads today</p>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" style="margin-right: 0.5rem;">✏️</button>
+                        <button class="btn btn-secondary">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+        // --- NAVIGATION & PAGE RENDERING ---
+        
+        function navigateTo(pageId, params = {}) {
+            // Save current state to history before navigating
+            if (appState.currentPage !== pageId || appState.currentLeadId !== params.leadId || appState.currentSalespersonId !== params.salespersonId) {
+                appState.history.push({
+                    page: appState.currentPage,
+                    leadId: appState.currentLeadId,
+                    salespersonId: appState.currentSalespersonId
+                });
+            }
+            
+            // Reset salesperson filters when leaving their page
+            if (appState.currentPage === 'salesperson-detail' && pageId !== 'salesperson-detail') {
+                appState.salespersonFilters = { searchTerm: '', priority: 'all' };
+                salespersonSearchInput.value = '';
+                salespersonPriorityFilter.value = 'all';
+            }
+
+            appState.currentPage = pageId;
+            appState.currentLeadId = params.leadId || null;
+            appState.currentSalespersonId = params.salespersonId || null;
+
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Show the target page
+            const targetPage = document.getElementById(`${pageId}-page`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update nav link styles
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.page === pageId);
+            });
+
+            // Render content for the new page
+            renderHeader();
+            switch (pageId) {
+                case 'all-leads': renderAllLeadsPage(); break;
+                case 'command-center': renderCommandCenterPage(); break;
+                case 'team-overview': renderTeamOverviewPage(); break;
+                case 'settings': renderSettingsPage(); break;
+                case 'salesperson-detail': renderSalespersonDetailPage(); break;
+                case 'lead-detail': renderLeadDetailPage(); break;
+            }
+            
+            // Close sidebar on mobile after navigation
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('open');
+            }
+        }
+
+        function goBack() {
+            const previousState = appState.history.pop();
+            if (previousState) {
+                // A simplified back navigation that doesn't push to history again
+                appState.currentPage = previousState.page;
+                appState.currentLeadId = previousState.leadId;
+                appState.currentSalespersonId = previousState.salespersonId;
+
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const targetPage = document.getElementById(`${appState.currentPage}-page`);
+                if (targetPage) targetPage.classList.add('active');
+
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === appState.currentPage);
+                });
+
+                renderHeader();
+                // Re-render the previous page with its state
+                 switch (appState.currentPage) {
+                    case 'all-leads': renderAllLeadsPage(); break;
+                    case 'command-center': renderCommandCenterPage(); break;
+                    case 'team-overview': renderTeamOverviewPage(); break;
+                    case 'settings': renderSettingsPage(); break;
+                    case 'salesperson-detail': renderSalespersonDetailPage(); break;
+                    case 'lead-detail': renderLeadDetailPage(); break;
+                }
+            }
+        }
+
+
+        // --- EVENT LISTENERS ---
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo(link.dataset.page);
+            });
+        });
+
+        // Main filter listeners
+        searchInput.addEventListener('input', () => {
+            appState.filters.searchTerm = searchInput.value;
+            renderAllLeadsPage();
+        });
+
+        priorityFilter.addEventListener('change', () => {
+            appState.filters.priority = priorityFilter.value;
+            renderAllLeadsPage();
+        });
+        
+        clearFiltersBtn.addEventListener('click', () => {
+            appState.filters.searchTerm = '';
+            appState.filters.priority = 'all';
+            searchInput.value = '';
+            priorityFilter.value = 'all';
+            renderAllLeadsPage();
+        });
+
+        // Salesperson filter listeners
+        salespersonSearchInput.addEventListener('input', () => {
+            appState.salespersonFilters.searchTerm = salespersonSearchInput.value;
+            renderSalespersonDetailPage();
+        });
+
+        salespersonPriorityFilter.addEventListener('change', () => {
+            appState.salespersonFilters.priority = salespersonPriorityFilter.value;
+            renderSalespersonDetailPage();
+        });
+
+        // Page content click delegation
+        pageContent.addEventListener('click', (e) => {
+            // Lead detail navigation
+            if (e.target.matches('.company-link')) {
+                e.preventDefault();
+                const leadId = parseInt(e.target.dataset.leadId, 10);
+                navigateTo('lead-detail', { leadId });
+            }
+            // Salesperson detail navigation
+            const salespersonCard = e.target.closest('.salesperson-card');
+            if (salespersonCard && salespersonCard.dataset.salespersonId) {
+                const salespersonId = parseInt(salespersonCard.dataset.salespersonId, 10);
+                navigateTo('salesperson-detail', { salespersonId });
+            }
+            // Collapsible sections
+            const sectionHeader = e.target.closest('.section-header');
+            if (sectionHeader) {
+                sectionHeader.parentElement.classList.toggle('open');
+            }
+            
+            // Command Center Settings Update Button
+            if (e.target.matches('.command-settings-grid .btn-primary')) {
+                e.preventDefault();
+                const dailyTarget = parseInt(document.getElementById('daily-target').value);
+                const minCalls = parseInt(document.getElementById('min-calls').value);
+                const autoAssign = document.getElementById('auto-assign').value;
+                
+                // Update all team members' targets
+                teamData.forEach(member => {
+                    member.target = dailyTarget;
+                });
+                
+                // Add activity for settings update
+                addActivity({
+                    leadId: null,
+                    type: 'settings',
+                    user: 'System Admin',
+                    description: `updated Command Center settings: Daily target ${dailyTarget}, Min calls ${minCalls}`,
+                    notes: `Auto-assign mode: ${autoAssign}`
+                });
+                
+                // Show success message
+                const originalText = e.target.textContent;
+                e.target.textContent = 'Settings Updated!';
+                e.target.style.backgroundColor = '#22C55E';
+                
+                setTimeout(() => {
+                    e.target.textContent = originalText;
+                    e.target.style.backgroundColor = '';
+                }, 2000);
+                
+                // Refresh command center display
+                if (appState.currentPage === 'command-center') {
+                    renderCommandCenterPage();
+                }
+            }
+            
+            // Lead edit button functionality
+            if (e.target.matches('.leads-table .btn-secondary')) {
+                e.preventDefault();
+                const row = e.target.closest('tr');
+                const companyLink = row.querySelector('.company-link');
+                if (companyLink) {
+                    const leadId = parseInt(companyLink.dataset.leadId, 10);
+                    const lead = getLeadById(leadId);
+                    if (lead) {
+                        // Add quick edit activity
+                        addActivity({
+                            leadId: lead.id,
+                            type: 'edit',
+                            user: 'Current User',
+                            description: `opened edit for ${lead.company}`,
+                            notes: 'Quick edit accessed from leads table'
+                        });
+                        
+                        // For now, just show an alert (could open edit modal)
+                        alert(`Edit functionality for ${lead.company} - Feature coming soon!`);
+                    }
+                }
+            }
+            
+            // Settings page button handlers
+            if (e.target.matches('#settings-page .btn-primary') && e.target.textContent.includes('Add Salesperson')) {
+                e.preventDefault();
+                openAddSalespersonModal();
+            }
+
+            // Edit team member button
+            if (e.target.matches('#settings-team-grid .btn-secondary') && e.target.textContent === '✏️') {
+                e.preventDefault();
+                const card = e.target.closest('.card');
+                const memberName = card.querySelector('h4').textContent;
+                
+                addActivity({
+                    leadId: null,
+                    type: 'team',
+                    user: 'System Admin',
+                    description: `opened edit for team member ${memberName}`,
+                    notes: 'Edit functionality accessed'
+                });
+                
+                alert(`Edit ${memberName} - Feature coming soon!`);
+            }
+
+            // Delete team member button
+            if (e.target.matches('#settings-team-grid .btn-secondary') && e.target.textContent === '🗑️') {
+                e.preventDefault();
+                const card = e.target.closest('.card');
+                const memberName = card.querySelector('h4').textContent;
+                
+                if (confirm(`Delete ${memberName}? This action cannot be undone.`)) {
+                    addActivity({
+                        leadId: null,
+                        type: 'team',
+                        user: 'System Admin',
+                        description: `attempted to delete team member ${memberName}`,
+                        notes: 'Delete functionality accessed'
+                    });
+                    
+                    alert(`Delete ${memberName} - Feature coming soon!`);
+                }
+            }
+
+            // Save Settings button in System Settings section
+            if (e.target.matches('#settings-page .btn-primary') && e.target.textContent.includes('Save Settings')) {
+                e.preventDefault();
+                const inactivityAlert = document.getElementById('inactivity-alert').value;
+                
+                // Show success feedback
+                const originalText = e.target.textContent;
+                e.target.textContent = 'Settings Saved!';
+                e.target.style.backgroundColor = '#22C55E';
+                
+                setTimeout(() => {
+                    e.target.textContent = originalText;
+                    e.target.style.backgroundColor = '';
+                }, 2000);
+                
+                // Add activity
+                addActivity({
+                    leadId: null,
+                    type: 'settings',
+                    user: 'System Admin',
+                    description: `updated system settings: Inactivity alert ${inactivityAlert} days`,
+                    notes: 'System configuration updated'
+                });
+            }
+
+            // Log Activity form submission
+            if (e.target.matches('#log-activity-form')) {
+                e.preventDefault();
+                
+                const activityType = document.getElementById('activity-type').value;
+                const activityNotes = document.getElementById('activity-notes').value;
+                
+                if (!activityType || !activityNotes) {
+                    alert('Please fill in both activity type and notes.');
+                    return;
+                }
+                
+                const lead = getLeadById(appState.currentLeadId);
+                const salesperson = getSalespersonById(appState.currentSalespersonId);
+                
+                if (!lead || !salesperson) {
+                    alert('Error: Lead or salesperson data not found.');
+                    return;
+                }
+                
+                // Create dynamic description based on activity type
+                let description = '';
+                switch (activityType) {
+                    case 'call':
+                        description = `Logged a call with ${lead.contact}`;
+                        break;
+                    case 'email':
+                        description = `Sent an email to ${lead.contact}`;
+                        break;
+                    case 'meeting':
+                        description = `Had a meeting with ${lead.contact}`;
+                        break;
+                    case 'proposal':
+                        description = `Sent a proposal to ${lead.contact}`;
+                        break;
+                    default:
+                        description = `Logged ${activityType} activity with ${lead.contact}`;
+                }
+                
+                // Add the activity
+                addActivity({
+                    leadId: appState.currentLeadId,
+                    type: activityType,
+                    user: salesperson.name,
+                    description: description,
+                    notes: activityNotes
+                });
+                
+                // Re-render the lead detail page to show the new activity immediately
+                renderLeadDetailPage();
+                
+                // Clear the form
+                document.getElementById('activity-type').value = '';
+                document.getElementById('activity-notes').value = '';
+            }
+        });
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Modal event listeners
+        closeModalBtn.addEventListener('click', closeAddLeadModal);
+        cancelAddLeadBtn.addEventListener('click', closeAddLeadModal);
+        addLeadModal.addEventListener('click', (e) => {
+            if (e.target === addLeadModal) {
+                closeAddLeadModal();
+            }
+        });
+
+        // Add Salesperson Modal event listeners
+        document.getElementById('close-salesperson-modal-btn').addEventListener('click', closeAddSalespersonModal);
+        document.getElementById('cancel-salesperson-btn').addEventListener('click', closeAddSalespersonModal);
+
+        // Close modal when clicking outside
+        document.getElementById('add-salesperson-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'add-salesperson-modal') {
+                closeAddSalespersonModal();
+            }
+        });
+
+        // Add Salesperson form submission
+        document.getElementById('add-salesperson-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newSalesperson = {
+                id: teamData.length + 1,
+                name: document.getElementById('salesperson-name').value,
+                status: document.getElementById('salesperson-status').value,
+                leadsToday: 0,
+                callsMade: 0,
+                target: parseInt(document.getElementById('salesperson-target').value),
+                conversion: 0
+            };
+            
+            teamData.push(newSalesperson);
+            
+            // Add activity
+            addActivity({
+                leadId: null,
+                type: 'team',
+                user: 'System Admin',
+                description: `added new team member ${newSalesperson.name}`,
+                notes: `Target: ${newSalesperson.target} leads/day, Status: ${newSalesperson.status}`
+            });
+            
+            closeAddSalespersonModal();
+            
+            // Refresh displays that show team data
+            if (appState.currentPage === 'settings') {
+                renderSettingsPage();
+            }
+            if (appState.currentPage === 'team-overview') {
+                renderTeamOverviewPage();
+            }
+            if (appState.currentPage === 'command-center') {
+                renderCommandCenterPage();
+            }
+        });
+        
+        addLeadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const member = getSalespersonById(appState.currentSalespersonId);
+            if (!member) return;
+
+            const newLead = {
+                id: leadsData.length + 1,
+                company: document.getElementById('lead-company').value,
+                contact: document.getElementById('lead-contact').value,
+                stage: document.getElementById('lead-stage').value,
+                salespersonId: appState.currentSalespersonId,
+                priority: document.getElementById('lead-priority').value,
+                lastContact: 'Just now',
+                phone: document.getElementById('lead-phone').value,
+                email: document.getElementById('lead-email').value,
+                notes: document.getElementById('lead-notes').value,
+            };
+            
+            leadsData.push(newLead);
+            member.leadsToday += 1;
+
+            // Add to live activity feed
+            addActivity({
+                leadId: newLead.id,
+                type: 'new_lead',
+                user: member.name,
+                description: `created a new lead for ${newLead.company}.`,
+                notes: ''
+            });
+
+            closeAddLeadModal();
+            
+            // Refresh the current salesperson's view
+            renderSalespersonDetailPage();
+            
+            // Refresh command center if currently viewing it
+            if (appState.currentPage === 'command-center') {
+                renderCommandCenterPage();
+            }
+        });
+
+        // --- INITIALIZATION ---
+        function init() {
+            checkInitialSession();
+            navigateTo('all-leads');
+        }
+
+        // Authentication event listeners
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            handleLogin(email, password);
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const role = document.getElementById('register-role').value;
+            handleRegister(name, email, password, role);
+        });
+
+        document.getElementById('show-register-btn').addEventListener('click', showRegisterModal);
+        document.getElementById('show-login-btn').addEventListener('click', showLoginModal);
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+        init();
+});
+</script>
+</body>
+</html>
+
